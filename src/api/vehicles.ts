@@ -1,3 +1,5 @@
+import { apiFetch } from './client'
+
 export interface Photo {
   id: number
   url: string
@@ -31,10 +33,13 @@ export interface Page<T> {
   totalPages: number
 }
 
-export async function fetchVehicles(): Promise<Page<Vehicle>> {
-  const response = await fetch('/api/vehicles')
-  if (!response.ok) {
-    throw new Error('Request failed')
+export function fetchVehicles(params: URLSearchParams): Promise<Page<Vehicle>> {
+  const query = new URLSearchParams(params)
+
+  // Price filters only make sense inside one currency
+  if (query.has('minPrice') || query.has('maxPrice')) {
+    query.set('currency', 'GTQ')
   }
-  return response.json()
+
+  return apiFetch<Page<Vehicle>>(`/api/vehicles?${query.toString()}`)
 }
