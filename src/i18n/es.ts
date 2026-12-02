@@ -6,7 +6,7 @@ const es = {
     logout: 'Cerrar sesión',
   },
   home: {
-    title: 'Encuentra tu próximo auto en Guatemala',
+    title: 'Encuentra tu próximo auto en Guatemala :)',
     subtitle: 'Autos nuevos y usados de vendedores de todo el país',
     loading: 'Cargando autos...',
     empty: 'Todavía no hay autos publicados.',
@@ -18,6 +18,48 @@ const es = {
   vehicle: {
     mileage: '{{km}} km',
     noPhoto: 'Sin foto',
+  },
+  detail: {
+    back: '← Volver a los autos',
+    loading: 'Cargando...',
+    notFound: 'No encontramos este auto.',
+    specs: 'Características',
+    year: 'Año',
+    mileage: 'Kilometraje',
+    fuel: 'Combustible',
+    transmission: 'Transmisión',
+    condition: 'Condición',
+    location: 'Ubicación',
+    description: 'Descripción',
+    seller: 'Vendedor',
+    memberSince: 'Miembro desde {{date}}',
+    verified: 'Verificado',
+    activeCars: 'Autos disponibles',
+    soldCars: 'Autos vendidos',
+    contact: 'Contactar al vendedor',
+    messagesSoon: 'La mensajería estará disponible pronto.',
+    status: {
+      RESERVED: 'Reservado',
+      SOLD: 'Vendido',
+      REMOVED: 'No disponible',
+    },
+  },
+  enums: {
+    fuel: {
+      GASOLINE: 'Gasolina',
+      DIESEL: 'Diésel',
+      HYBRID: 'Híbrido',
+      ELECTRIC: 'Eléctrico',
+      OTHER: 'Otro',
+    },
+    transmission: {
+      MANUAL: 'Manual',
+      AUTOMATIC: 'Automática',
+    },
+    condition: {
+      NEW: 'Nuevo',
+      USED: 'Usado',
+    },
   },
   filters: {
     search: 'Buscar marca o modelo',

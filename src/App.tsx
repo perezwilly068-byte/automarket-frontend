@@ -4,6 +4,7 @@ import { useAuth } from './auth/AuthContext'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import VehicleDetail from './pages/VehicleDetail'
 
 export default function App() {
   const { t } = useTranslation()
@@ -47,6 +48,7 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/autos/:id" element={<VehicleDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
       </Routes>

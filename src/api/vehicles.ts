@@ -43,3 +43,7 @@ export function fetchVehicles(params: URLSearchParams): Promise<Page<Vehicle>> {
 
   return apiFetch<Page<Vehicle>>(`/api/vehicles?${query.toString()}`)
 }
+
+export function fetchVehicle(id: string): Promise<Vehicle> {
+  return apiFetch<Vehicle>(`/api/vehicles/${id}`)
+}
