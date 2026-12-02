@@ -1,9 +1,11 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from './auth/AuthContext'
+import RequireAuth from './components/RequireAuth'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Sell from './pages/Sell'
 import VehicleDetail from './pages/VehicleDetail'
 
 export default function App() {
@@ -19,9 +21,12 @@ export default function App() {
           </Link>
 
           <nav className="flex items-center gap-4 text-sm">
+            <Link to="/vender" className="font-medium text-blue-600 hover:underline">
+              {t('nav.sell')}
+            </Link>
             {user ? (
               <>
-                <span className="text-gray-600">{user.email}</span>
+                <span className="hidden text-gray-600 sm:inline">{user.email}</span>
                 <button
                   onClick={logout}
                   className="font-medium text-blue-600 hover:underline"
@@ -49,6 +54,14 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/autos/:id" element={<VehicleDetail />} />
+        <Route
+          path="/vender"
+          element={
+            <RequireAuth>
+              <Sell />
+            </RequireAuth>
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
       </Routes>

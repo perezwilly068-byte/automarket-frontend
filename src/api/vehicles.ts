@@ -33,6 +33,21 @@ export interface Page<T> {
   totalPages: number
 }
 
+export interface VehicleInput {
+  brand: string
+  model: string
+  year: number
+  mileageKm: number
+  price: number
+  currency: string
+  fuelType: string
+  transmission: string
+  condition: string
+  department: string
+  municipality?: string
+  description?: string
+}
+
 export function fetchVehicles(params: URLSearchParams): Promise<Page<Vehicle>> {
   const query = new URLSearchParams(params)
 
@@ -46,4 +61,20 @@ export function fetchVehicles(params: URLSearchParams): Promise<Page<Vehicle>> {
 
 export function fetchVehicle(id: string): Promise<Vehicle> {
   return apiFetch<Vehicle>(`/api/vehicles/${id}`)
+}
+
+export function createVehicle(data: VehicleInput): Promise<Vehicle> {
+  return apiFetch<Vehicle>('/api/vehicles', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export function uploadPhoto(vehicleId: number, file: File): Promise<Photo> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiFetch<Photo>(`/api/vehicles/${vehicleId}/photos`, {
+    method: 'POST',
+    body: formData,
+  })
 }

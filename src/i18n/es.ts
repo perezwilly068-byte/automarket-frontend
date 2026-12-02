@@ -1,6 +1,7 @@
 const es = {
   app: { name: 'AutoMarket' },
   nav: {
+    sell: 'Vender',
     login: 'Iniciar sesión',
     register: 'Crear cuenta',
     logout: 'Cerrar sesión',
@@ -43,6 +44,29 @@ const es = {
       SOLD: 'Vendido',
       REMOVED: 'No disponible',
     },
+  },
+  sell: {
+    title: 'Publica tu auto',
+    brand: 'Marca',
+    model: 'Modelo',
+    year: 'Año',
+    mileage: 'Kilometraje (km)',
+    price: 'Precio',
+    currency: 'Moneda',
+    currencyGTQ: 'Quetzales (GTQ)',
+    currencyUSD: 'Dólares (USD)',
+    chooseDepartment: 'Elige un departamento',
+    municipality: 'Municipio',
+    photos: 'Fotos (hasta 8, máximo 5 MB cada una)',
+    photosSelected_one: '{{count}} foto seleccionada',
+    photosSelected_other: '{{count}} fotos seleccionadas',
+    tooManyPhotos: 'Puedes subir un máximo de 8 fotos.',
+    badPhoto: 'Solo se aceptan imágenes JPG, PNG o WebP de hasta 5 MB.',
+    publish: 'Publicar auto',
+    publishing: 'Publicando...',
+    photosFailed: 'Tu auto se publicó, pero no se pudieron subir todas las fotos.',
+    viewCar: 'Ver mi auto',
+    sessionExpired: 'Tu sesión expiró. Inicia sesión de nuevo.',
   },
   enums: {
     fuel: {

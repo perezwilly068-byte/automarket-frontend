@@ -46,7 +46,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (token) {
     headers.set('Authorization', `Bearer ${token}`)
   }
-  if (options.body && !headers.has('Content-Type')) {
+  // Only JSON bodies get a Content-Type. File uploads (FormData) set their own.
+  if (typeof options.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
