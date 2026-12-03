@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import type { Page, Vehicle } from './vehicles'
 
 export interface SellerProfile {
   id: number
@@ -14,4 +15,8 @@ export interface SellerProfile {
 
 export function fetchSeller(id: number): Promise<SellerProfile> {
   return apiFetch<SellerProfile>(`/api/sellers/${id}`)
+}
+
+export function fetchSellerVehicles(id: number, status: 'ACTIVE' | 'SOLD'): Promise<Page<Vehicle>> {
+  return apiFetch<Page<Vehicle>>(`/api/sellers/${id}/vehicles?status=${status}&size=24`)
 }

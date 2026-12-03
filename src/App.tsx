@@ -4,8 +4,10 @@ import { useAuth } from './auth/AuthContext'
 import RequireAuth from './components/RequireAuth'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import MyVehicles from './pages/MyVehicles'
 import Register from './pages/Register'
 import Sell from './pages/Sell'
+import SellerPage from './pages/SellerPage'
 import VehicleDetail from './pages/VehicleDetail'
 
 export default function App() {
@@ -26,7 +28,10 @@ export default function App() {
             </Link>
             {user ? (
               <>
-                <span className="hidden text-gray-600 sm:inline">{user.email}</span>
+                <Link to="/mis-autos" className="font-medium text-blue-600 hover:underline">
+                  {t('nav.mine')}
+                </Link>
+                <span className="hidden text-gray-600 md:inline">{user.email}</span>
                 <button
                   onClick={logout}
                   className="font-medium text-blue-600 hover:underline"
@@ -54,11 +59,20 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/autos/:id" element={<VehicleDetail />} />
+        <Route path="/vendedores/:id" element={<SellerPage />} />
         <Route
           path="/vender"
           element={
             <RequireAuth>
               <Sell />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mis-autos"
+          element={
+            <RequireAuth>
+              <MyVehicles />
             </RequireAuth>
           }
         />
