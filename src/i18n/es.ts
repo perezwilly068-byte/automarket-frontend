@@ -2,6 +2,7 @@ const es = {
   app: { name: 'AutoMarket' },
   nav: {
     sell: 'Vender',
+    saved: 'Guardados',
     mine: 'Mis autos',
     profile: 'Mi perfil',
     login: 'Iniciar sesión',
@@ -21,6 +22,17 @@ const es = {
   vehicle: {
     mileage: '{{km}} km',
     noPhoto: 'Sin foto',
+  },
+  saved: {
+    title: 'Autos guardados',
+    loading: 'Cargando tus autos guardados...',
+    error: 'No se pudieron cargar tus autos guardados.',
+    empty: 'Todavía no has guardado ningún auto.',
+    emptyHint: 'Toca el corazón en un auto para guardarlo.',
+    add: 'Guardar este auto',
+    remove: 'Quitar de guardados',
+    save: 'Guardar',
+    saved: 'Guardado',
   },
   detail: {
     back: '← Volver a los autos',

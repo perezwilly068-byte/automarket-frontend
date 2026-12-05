@@ -5,6 +5,7 @@ import { fetchSeller, type SellerProfile } from '../api/sellers'
 import { fetchVehicle, type Vehicle } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 import PhotoGallery from '../components/PhotoGallery'
+import SaveButton from '../components/SaveButton'
 import SellerCard from '../components/SellerCard'
 import { formatPrice } from '../utils/format'
 
@@ -126,14 +127,15 @@ export default function VehicleDetail() {
           </div>
 
           {!isOwner && (
-            <div>
+            <div className="space-y-2">
               <button
                 onClick={handleContact}
                 className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
               >
                 {t('detail.contact')}
               </button>
-              {notice && <p className="mt-2 text-sm text-gray-600">{t('detail.messagesSoon')}</p>}
+              {notice && <p className="text-sm text-gray-600">{t('detail.messagesSoon')}</p>}
+              <SaveButton vehicleId={vehicle.id} withLabel />
             </div>
           )}
 

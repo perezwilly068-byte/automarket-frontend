@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import MyProfile from './pages/MyProfile'
 import MyVehicles from './pages/MyVehicles'
 import Register from './pages/Register'
+import SavedPage from './pages/SavedPage'
 import SellerPage from './pages/SellerPage'
 import VehicleDetail from './pages/VehicleDetail'
 import VehicleEditor from './pages/VehicleEditor'
@@ -29,6 +30,9 @@ export default function App() {
             </Link>
             {user ? (
               <>
+                <Link to="/guardados" className="font-medium text-blue-600 hover:underline">
+                  {t('nav.saved')}
+                </Link>
                 <Link to="/mis-autos" className="font-medium text-blue-600 hover:underline">
                   {t('nav.mine')}
                 </Link>
@@ -64,6 +68,14 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/autos/:id" element={<VehicleDetail />} />
         <Route path="/vendedores/:id" element={<SellerPage />} />
+        <Route
+          path="/guardados"
+          element={
+            <RequireAuth>
+              <SavedPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/vender"
           element={
