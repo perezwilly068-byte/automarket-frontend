@@ -2,6 +2,7 @@ const es = {
   app: { name: 'AutoMarket' },
   nav: {
     sell: 'Vender',
+    messages: 'Mensajes',
     saved: 'Guardados',
     mine: 'Mis autos',
     profile: 'Mi perfil',
@@ -34,6 +35,36 @@ const es = {
     save: 'Guardar',
     saved: 'Guardado',
   },
+  contact: {
+    title: 'Escribe al vendedor',
+    defaultMessage: 'Hola, me interesa tu auto. ¿Sigue disponible?',
+    send: 'Enviar mensaje',
+    sending: 'Enviando...',
+    sold: 'Este auto ya fue vendido.',
+    error: 'No se pudo enviar el mensaje. Intenta de nuevo.',
+  },
+  messages: {
+    title: 'Mensajes',
+    loading: 'Cargando tus mensajes...',
+    error: 'No se pudieron cargar tus mensajes.',
+    empty: 'Todavía no tienes conversaciones.',
+    emptyHint: 'Cuando escribas a un vendedor o alguien te escriba, aparecerá aquí.',
+    buying: 'Estás comprando',
+    selling: 'Estás vendiendo',
+  },
+  conversation: {
+    back: '← Volver a mensajes',
+    loading: 'Cargando conversación...',
+    notFound: 'No encontramos esta conversación.',
+    viewCar: 'Ver auto',
+    safety:
+      'Por tu seguridad: no pagues por adelantado, no compartas contraseñas ni códigos, y reúnete en un lugar público para ver el auto.',
+    empty: 'Aún no hay mensajes.',
+    placeholder: 'Escribe un mensaje...',
+    send: 'Enviar',
+    sending: 'Enviando...',
+    sendError: 'No se pudo enviar el mensaje. Intenta de nuevo.',
+  },
   detail: {
     back: '← Volver a los autos',
     loading: 'Cargando...',
@@ -53,7 +84,6 @@ const es = {
     activeCars: 'Autos disponibles',
     soldCars: 'Autos vendidos',
     contact: 'Contactar al vendedor',
-    messagesSoon: 'La mensajería estará disponible pronto.',
     status: {
       RESERVED: 'Reservado',
       SOLD: 'Vendido',

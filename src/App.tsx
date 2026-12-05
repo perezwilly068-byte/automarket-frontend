@@ -1,9 +1,12 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from './auth/AuthContext'
+import MessagesLink from './components/MessagesLink'
 import RequireAuth from './components/RequireAuth'
+import ConversationPage from './pages/ConversationPage'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import Messages from './pages/Messages'
 import MyProfile from './pages/MyProfile'
 import MyVehicles from './pages/MyVehicles'
 import Register from './pages/Register'
@@ -30,6 +33,7 @@ export default function App() {
             </Link>
             {user ? (
               <>
+                <MessagesLink />
                 <Link to="/guardados" className="font-medium text-blue-600 hover:underline">
                   {t('nav.saved')}
                 </Link>
@@ -68,6 +72,22 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/autos/:id" element={<VehicleDetail />} />
         <Route path="/vendedores/:id" element={<SellerPage />} />
+        <Route
+          path="/mensajes"
+          element={
+            <RequireAuth>
+              <Messages />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mensajes/:id"
+          element={
+            <RequireAuth>
+              <ConversationPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/guardados"
           element={

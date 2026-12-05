@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchSeller, type SellerProfile } from '../api/sellers'
 import { fetchVehicle, type Vehicle } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
+import ContactForm from '../components/ContactForm'
 import PhotoGallery from '../components/PhotoGallery'
 import SaveButton from '../components/SaveButton'
 import SellerCard from '../components/SellerCard'
@@ -32,7 +33,7 @@ export default function VehicleDetail() {
   const navigate = useNavigate()
 
   const [result, setResult] = useState<Result | null>(null)
-  const [notice, setNotice] = useState(false)
+  const [showContact, setShowContact] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -76,7 +77,7 @@ export default function VehicleDetail() {
       navigate('/login')
       return
     }
-    setNotice(true)
+    setShowContact(true)
   }
 
   return (
@@ -128,13 +129,17 @@ export default function VehicleDetail() {
 
           {!isOwner && (
             <div className="space-y-2">
-              <button
-                onClick={handleContact}
-                className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
-              >
-                {t('detail.contact')}
-              </button>
-              {notice && <p className="text-sm text-gray-600">{t('detail.messagesSoon')}</p>}
+              {vehicle.status !== 'SOLD' && (
+                <>
+                  <button
+                    onClick={handleContact}
+                    className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+                  >
+                    {t('detail.contact')}
+                  </button>
+                  {showContact && <ContactForm vehicleId={vehicle.id} />}
+                </>
+              )}
               <SaveButton vehicleId={vehicle.id} withLabel />
             </div>
           )}
