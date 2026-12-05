@@ -70,11 +70,24 @@ export function createVehicle(data: VehicleInput): Promise<Vehicle> {
   })
 }
 
+export function updateVehicle(id: number, data: VehicleInput): Promise<Vehicle> {
+  return apiFetch<Vehicle>(`/api/vehicles/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  })
+}
+
 export function uploadPhoto(vehicleId: number, file: File): Promise<Photo> {
   const formData = new FormData()
   formData.append('file', file)
   return apiFetch<Photo>(`/api/vehicles/${vehicleId}/photos`, {
     method: 'POST',
     body: formData,
+  })
+}
+
+export function deletePhoto(vehicleId: number, photoId: number): Promise<void> {
+  return apiFetch<void>(`/api/vehicles/${vehicleId}/photos/${photoId}`, {
+    method: 'DELETE',
   })
 }

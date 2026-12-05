@@ -1,8 +1,17 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
-import { createVehicle, uploadPhoto } from '../api/vehicles'
+import {
+  createVehicle,
+  deletePhoto,
+  fetchVehicle,
+  updateVehicle,
+  uploadPhoto,
+  type Photo,
+  type Vehicle,
+} from '../api/vehicles'
+import { useAuth } from '../auth/AuthContext'
 import { DEPARTMENTS } from '../data/departments'
 
 const FUEL_TYPES = ['GASOLINE', 'DIESEL', 'HYBRID', 'ELECTRIC', 'OTHER']
@@ -31,15 +40,38 @@ const initialForm = {
 
 type FormState = typeof initialForm
 
-export default function Sell() {
+function toForm(vehicle?: Vehicle): FormState {
+  if (!vehicle) return initialForm
+  return {
+    brand: vehicle.brand,
+    model: vehicle.model,
+    year: String(vehicle.year),
+    mileageKm: String(vehicle.mileageKm),
+    price: String(vehicle.price),
+    currency: vehicle.currency,
+    fuelType: vehicle.fuelType,
+    transmission: vehicle.transmission,
+    condition: vehicle.condition,
+    department: vehicle.department ?? '',
+    municipality: vehicle.municipality ?? '',
+    description: vehicle.description ?? '',
+  }
+}
+
+function VehicleForm({ vehicle }: { vehicle?: Vehicle }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const editing = vehicle !== undefined
 
-  const [form, setForm] = useState<FormState>(initialForm)
+  const [form, setForm] = useState<FormState>(() => toForm(vehicle))
+  const [photos, setPhotos] = useState<Photo[]>(vehicle?.photos ?? [])
   const [files, setFiles] = useState<File[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [createdId, setCreatedId] = useState<number | null>(null)
+  const [savedId, setSavedId] = useState<number | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  const remaining = MAX_PHOTOS - photos.length
 
   function update(field: keyof FormState) {
     return (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -51,7 +83,7 @@ export default function Sell() {
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files ?? [])
 
-    if (selected.length > MAX_PHOTOS) {
+    if (selected.length > remaining) {
       setError(t('sell.tooManyPhotos'))
       event.target.value = ''
       setFiles([])
@@ -68,39 +100,60 @@ export default function Sell() {
     setFiles(selected)
   }
 
+  async function handleDeletePhoto(photo: Photo) {
+    if (!vehicle || !window.confirm(t('edit.confirmDeletePhoto'))) return
+
+    setDeletingId(photo.id)
+    setError(null)
+    try {
+      await deletePhoto(vehicle.id, photo.id)
+      setPhotos((previous) => previous.filter((item) => item.id !== photo.id))
+    } catch {
+      setError(t('edit.deletePhotoError'))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
     setSubmitting(true)
 
+    const payload = {
+      brand: form.brand.trim(),
+      model: form.model.trim(),
+      year: Number(form.year),
+      mileageKm: Number(form.mileageKm),
+      price: Number(form.price),
+      currency: form.currency,
+      fuelType: form.fuelType,
+      transmission: form.transmission,
+      condition: form.condition,
+      department: form.department,
+      municipality: form.municipality.trim() || undefined,
+      description: form.description.trim() || undefined,
+    }
+
     let newId: number | null = null
     try {
-      const vehicle = await createVehicle({
-        brand: form.brand.trim(),
-        model: form.model.trim(),
-        year: Number(form.year),
-        mileageKm: Number(form.mileageKm),
-        price: Number(form.price),
-        currency: form.currency,
-        fuelType: form.fuelType,
-        transmission: form.transmission,
-        condition: form.condition,
-        department: form.department,
-        municipality: form.municipality.trim() || undefined,
-        description: form.description.trim() || undefined,
-      })
-      newId = vehicle.id
+      const saved = vehicle
+        ? await updateVehicle(vehicle.id, payload)
+        : await createVehicle(payload)
+      newId = saved.id
 
       for (const file of files) {
-        await uploadPhoto(vehicle.id, file)
+        await uploadPhoto(saved.id, file)
       }
-      navigate(`/autos/${vehicle.id}`)
+      navigate(`/autos/${saved.id}`)
     } catch (err) {
       if (newId !== null) {
-        setCreatedId(newId)
+        setSavedId(newId)
         setError(t('sell.photosFailed'))
       } else if (err instanceof ApiError && err.status === 401) {
         setError(t('sell.sessionExpired'))
+      } else if (err instanceof ApiError && err.status === 409) {
+        setError(t('edit.soldLocked'))
       } else if (err instanceof ApiError && err.status === 400) {
         setError(t('auth.invalidData'))
       } else {
@@ -113,7 +166,7 @@ export default function Sell() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-bold">{t('sell.title')}</h1>
+      <h1 className="text-3xl font-bold">{editing ? t('edit.title') : t('sell.title')}</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -239,27 +292,57 @@ export default function Sell() {
           />
         </label>
 
-        <label className="block sm:col-span-2">
-          <span className="text-sm font-medium">{t('sell.photos')}</span>
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleFiles}
-            className={inputClass}
-          />
-          {files.length > 0 && (
-            <span className="text-sm text-gray-600">
-              {t('sell.photosSelected', { count: files.length })}
-            </span>
+        {editing && photos.length > 0 && (
+          <div className="sm:col-span-2">
+            <span className="text-sm font-medium">{t('edit.currentPhotos')}</span>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {photos.map((photo) => (
+                <div key={photo.id} className="relative">
+                  <img src={photo.url} alt="" className="h-24 w-32 rounded-lg object-cover" />
+                  <button
+                    type="button"
+                    disabled={deletingId === photo.id}
+                    onClick={() => handleDeletePhoto(photo)}
+                    aria-label={t('edit.deletePhoto')}
+                    className="absolute right-1 top-1 rounded-full bg-black/70 px-2 text-sm text-white disabled:opacity-50"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="sm:col-span-2">
+          {remaining > 0 ? (
+            <label className="block">
+              <span className="text-sm font-medium">
+                {editing ? t('edit.addPhotos', { n: remaining }) : t('sell.photos')}
+              </span>
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFiles}
+                className={inputClass}
+              />
+              {files.length > 0 && (
+                <span className="text-sm text-gray-600">
+                  {t('sell.photosSelected', { count: files.length })}
+                </span>
+              )}
+            </label>
+          ) : (
+            <p className="text-sm text-gray-600">{t('edit.photosFull')}</p>
           )}
-        </label>
+        </div>
 
         {error && (
           <div className="sm:col-span-2">
             <p className="text-sm text-red-600">{error}</p>
-            {createdId !== null && (
-              <Link to={`/autos/${createdId}`} className="text-sm text-blue-600 hover:underline">
+            {savedId !== null && (
+              <Link to={`/autos/${savedId}`} className="text-sm text-blue-600 hover:underline">
                 {t('sell.viewCar')}
               </Link>
             )}
@@ -271,9 +354,64 @@ export default function Sell() {
           disabled={submitting}
           className="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:col-span-2"
         >
-          {submitting ? t('sell.publishing') : t('sell.publish')}
+          {submitting
+            ? editing
+              ? t('edit.saving')
+              : t('sell.publishing')
+            : editing
+              ? t('edit.save')
+              : t('sell.publish')}
         </button>
       </form>
     </main>
   )
+}
+
+interface Result {
+  id: string
+  vehicle?: Vehicle
+  error?: boolean
+}
+
+export default function VehicleEditor() {
+  const { t } = useTranslation()
+  const { id } = useParams()
+  const { user } = useAuth()
+  const [result, setResult] = useState<Result | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    fetchVehicle(id)
+      .then((vehicle) => {
+        if (!cancelled) setResult({ id, vehicle })
+      })
+      .catch(() => {
+        if (!cancelled) setResult({ id, error: true })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  if (!id) {
+    return <VehicleForm key="new" />
+  }
+
+  if (result?.id !== id) {
+    return <main className="mx-auto max-w-3xl px-4 py-8">{t('detail.loading')}</main>
+  }
+
+  const vehicle = result.vehicle
+  if (result.error || !vehicle) {
+    return <main className="mx-auto max-w-3xl px-4 py-8 text-red-600">{t('detail.notFound')}</main>
+  }
+  if (String(vehicle.sellerId) !== user?.id) {
+    return <main className="mx-auto max-w-3xl px-4 py-8 text-red-600">{t('edit.notOwner')}</main>
+  }
+  if (vehicle.status === 'SOLD') {
+    return <main className="mx-auto max-w-3xl px-4 py-8 text-red-600">{t('edit.soldLocked')}</main>
+  }
+
+  return <VehicleForm key={vehicle.id} vehicle={vehicle} />
 }

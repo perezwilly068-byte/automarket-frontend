@@ -144,6 +144,11 @@ export default function MyVehicles() {
               </div>
 
               <div className="flex flex-wrap gap-2">
+                                {vehicle.status !== 'SOLD' && (
+                  <Link to={`/mis-autos/${vehicle.id}/editar`} className={actionClass}>
+                    {t('mine.edit')}
+                  </Link>
+                )}
                 {vehicle.status === 'ACTIVE' && (
                   <button
                     disabled={busy}

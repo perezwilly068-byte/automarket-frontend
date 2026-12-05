@@ -4,11 +4,12 @@ import { useAuth } from './auth/AuthContext'
 import RequireAuth from './components/RequireAuth'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import MyProfile from './pages/MyProfile'
 import MyVehicles from './pages/MyVehicles'
 import Register from './pages/Register'
-import Sell from './pages/Sell'
 import SellerPage from './pages/SellerPage'
 import VehicleDetail from './pages/VehicleDetail'
+import VehicleEditor from './pages/VehicleEditor'
 
 export default function App() {
   const { t } = useTranslation()
@@ -17,12 +18,12 @@ export default function App() {
   return (
     <>
       <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4">
           <Link to="/" className="text-xl font-bold text-blue-600">
             {t('app.name')}
           </Link>
 
-          <nav className="flex items-center gap-4 text-sm">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <Link to="/vender" className="font-medium text-blue-600 hover:underline">
               {t('nav.sell')}
             </Link>
@@ -31,7 +32,10 @@ export default function App() {
                 <Link to="/mis-autos" className="font-medium text-blue-600 hover:underline">
                   {t('nav.mine')}
                 </Link>
-                <span className="hidden text-gray-600 md:inline">{user.email}</span>
+                <Link to="/perfil" className="font-medium text-blue-600 hover:underline">
+                  {t('nav.profile')}
+                </Link>
+                <span className="hidden text-gray-600 lg:inline">{user.email}</span>
                 <button
                   onClick={logout}
                   className="font-medium text-blue-600 hover:underline"
@@ -64,7 +68,7 @@ export default function App() {
           path="/vender"
           element={
             <RequireAuth>
-              <Sell />
+              <VehicleEditor />
             </RequireAuth>
           }
         />
@@ -73,6 +77,22 @@ export default function App() {
           element={
             <RequireAuth>
               <MyVehicles />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mis-autos/:id/editar"
+          element={
+            <RequireAuth>
+              <VehicleEditor />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/perfil"
+          element={
+            <RequireAuth>
+              <MyProfile />
             </RequireAuth>
           }
         />
