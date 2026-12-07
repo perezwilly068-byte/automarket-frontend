@@ -10,6 +10,7 @@ import Messages from './pages/Messages'
 import MyProfile from './pages/MyProfile'
 import MyVehicles from './pages/MyVehicles'
 import Register from './pages/Register'
+import SafePlaces from './pages/SafePlaces'
 import SavedPage from './pages/SavedPage'
 import SellerPage from './pages/SellerPage'
 import VehicleDetail from './pages/VehicleDetail'
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/autos/:id" element={<VehicleDetail />} />
         <Route path="/vendedores/:id" element={<SellerPage />} />
+        <Route path="/lugares-seguros" element={<SafePlaces />} />
         <Route
           path="/mensajes"
           element={

@@ -7,7 +7,9 @@ import {
   sendMessage,
   type ConversationDetail,
 } from '../api/messages'
+import type { SafePlace } from '../api/places'
 import { useAuth } from '../auth/AuthContext'
+import PlacePicker from '../components/PlacePicker'
 
 const timeFormat = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -26,6 +28,7 @@ export default function ConversationPage() {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState(false)
+  const [showPlaces, setShowPlaces] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const lastCount = useRef(-1)
 
@@ -69,25 +72,38 @@ export default function ConversationPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messageCount])
 
-  async function handleSend(event: FormEvent) {
-    event.preventDefault()
-    const body = text.trim()
-    if (!body) return
-
+  async function send(body: string): Promise<boolean> {
     setSending(true)
     setSendError(false)
     try {
       const message = await sendMessage(id, body)
-      setText('')
       setState((previous) =>
         previous?.detail
           ? { ...previous, detail: { ...previous.detail, messages: [...previous.detail.messages, message] } }
           : previous,
       )
+      return true
     } catch {
       setSendError(true)
+      return false
     } finally {
       setSending(false)
+    }
+  }
+
+  async function handleSend(event: FormEvent) {
+    event.preventDefault()
+    const body = text.trim()
+    if (!body) return
+    if (await send(body)) {
+      setText('')
+    }
+  }
+
+  async function handlePlace(place: SafePlace) {
+    const body = t('places.proposal', { name: place.name, address: place.address })
+    if (await send(body)) {
+      setShowPlaces(false)
     }
   }
 
@@ -133,7 +149,10 @@ export default function ConversationPage() {
       </div>
 
       <p className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900">
-        {t('conversation.safety')}
+        {t('conversation.safety')}{' '}
+        <Link to="/lugares-seguros" className="font-medium underline">
+          {t('conversation.seePlaces')}
+        </Link>
       </p>
 
       <div className="mt-4 space-y-2">
@@ -159,6 +178,15 @@ export default function ConversationPage() {
         })}
         <div ref={bottomRef} />
       </div>
+
+      <button
+        type="button"
+        onClick={() => setShowPlaces((value) => !value)}
+        className="mt-4 text-sm font-medium text-blue-600 hover:underline"
+      >
+        {t('conversation.proposePlace')}
+      </button>
+      {showPlaces && <PlacePicker onSelect={handlePlace} onClose={() => setShowPlaces(false)} />}
 
       <form onSubmit={handleSend} className="mt-4 space-y-2">
         <textarea
