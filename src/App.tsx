@@ -2,7 +2,9 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from './auth/AuthContext'
 import MessagesLink from './components/MessagesLink'
+import RequireAdmin from './components/RequireAdmin'
 import RequireAuth from './components/RequireAuth'
+import AdminReports from './pages/AdminReports'
 import ConversationPage from './pages/ConversationPage'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -44,6 +46,11 @@ export default function App() {
                 <Link to="/perfil" className="font-medium text-blue-600 hover:underline">
                   {t('nav.profile')}
                 </Link>
+                {user.role === 'ADMIN' && (
+                  <Link to="/admin/reportes" className="font-medium text-blue-600 hover:underline">
+                    {t('nav.admin')}
+                  </Link>
+                )}
                 <span className="hidden text-gray-600 lg:inline">{user.email}</span>
                 <button
                   onClick={logout}
@@ -74,6 +81,14 @@ export default function App() {
         <Route path="/autos/:id" element={<VehicleDetail />} />
         <Route path="/vendedores/:id" element={<SellerPage />} />
         <Route path="/lugares-seguros" element={<SafePlaces />} />
+        <Route
+          path="/admin/reportes"
+          element={
+            <RequireAdmin>
+              <AdminReports />
+            </RequireAdmin>
+          }
+        />
         <Route
           path="/mensajes"
           element={

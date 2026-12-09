@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  blockUser,
   fetchConversation,
   markRead,
   sendMessage,
+  unblockUser,
   type ConversationDetail,
 } from '../api/messages'
 import type { SafePlace } from '../api/places'
@@ -29,6 +31,8 @@ export default function ConversationPage() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState(false)
   const [showPlaces, setShowPlaces] = useState(false)
+  const [blockBusy, setBlockBusy] = useState(false)
+  const [blockError, setBlockError] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const lastCount = useRef(-1)
 
@@ -107,6 +111,26 @@ export default function ConversationPage() {
     }
   }
 
+  async function handleBlockToggle(detail: ConversationDetail) {
+    if (!detail.blockedByMe && !window.confirm(t('conversation.confirmBlock'))) return
+
+    setBlockBusy(true)
+    setBlockError(false)
+    try {
+      if (detail.blockedByMe) {
+        await unblockUser(detail.otherId)
+      } else {
+        await blockUser(detail.otherId)
+      }
+      const fresh = await fetchConversation(id)
+      setState({ id, detail: fresh })
+    } catch {
+      setBlockError(true)
+    } finally {
+      setBlockBusy(false)
+    }
+  }
+
   if (state?.id !== id) {
     return <main className="mx-auto max-w-3xl px-4 py-8">{t('conversation.loading')}</main>
   }
@@ -135,7 +159,7 @@ export default function ConversationPage() {
         {detail.photoUrl && (
           <img src={detail.photoUrl} alt="" className="h-16 w-24 rounded-lg object-cover" />
         )}
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold">{detail.otherName}</h1>
           <Link to={`/autos/${detail.vehicleId}`} className="text-sm text-blue-600 hover:underline">
             {detail.vehicleTitle} · {t('conversation.viewCar')}
@@ -146,7 +170,16 @@ export default function ConversationPage() {
             </span>
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => handleBlockToggle(detail)}
+          disabled={blockBusy}
+          className="shrink-0 text-sm text-red-600 hover:underline disabled:opacity-50"
+        >
+          {detail.blockedByMe ? t('conversation.unblock') : t('conversation.block')}
+        </button>
       </div>
+      {blockError && <p className="mt-2 text-sm text-red-600">{t('conversation.blockError')}</p>}
 
       <p className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900">
         {t('conversation.safety')}{' '}
@@ -179,34 +212,42 @@ export default function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <button
-        type="button"
-        onClick={() => setShowPlaces((value) => !value)}
-        className="mt-4 text-sm font-medium text-blue-600 hover:underline"
-      >
-        {t('conversation.proposePlace')}
-      </button>
-      {showPlaces && <PlacePicker onSelect={handlePlace} onClose={() => setShowPlaces(false)} />}
+      {detail.canSend ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setShowPlaces((value) => !value)}
+            className="mt-4 text-sm font-medium text-blue-600 hover:underline"
+          >
+            {t('conversation.proposePlace')}
+          </button>
+          {showPlaces && <PlacePicker onSelect={handlePlace} onClose={() => setShowPlaces(false)} />}
 
-      <form onSubmit={handleSend} className="mt-4 space-y-2">
-        <textarea
-          required
-          rows={3}
-          maxLength={1000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t('conversation.placeholder')}
-          className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2"
-        />
-        {sendError && <p className="text-sm text-red-600">{t('conversation.sendError')}</p>}
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          {sending ? t('conversation.sending') : t('conversation.send')}
-        </button>
-      </form>
+          <form onSubmit={handleSend} className="mt-4 space-y-2">
+            <textarea
+              required
+              rows={3}
+              maxLength={1000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={t('conversation.placeholder')}
+              className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2"
+            />
+            {sendError && <p className="text-sm text-red-600">{t('conversation.sendError')}</p>}
+            <button
+              type="submit"
+              disabled={sending}
+              className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {sending ? t('conversation.sending') : t('conversation.send')}
+            </button>
+          </form>
+        </>
+      ) : (
+        <p className="mt-4 rounded-lg bg-gray-100 p-3 text-sm text-gray-700">
+          {detail.blockedByMe ? t('conversation.youBlocked') : t('conversation.cannotSend')}
+        </p>
+      )}
     </main>
   )
 }

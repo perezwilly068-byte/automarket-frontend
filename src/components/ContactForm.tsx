@@ -24,6 +24,8 @@ export default function ContactForm({ vehicleId }: { vehicleId: number }) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError(t('contact.sold'))
+      } else if (err instanceof ApiError && err.status === 403) {
+        setError(t('contact.blocked'))
       } else if (err instanceof ApiError && err.status === 401) {
         setError(t('sell.sessionExpired'))
       } else {

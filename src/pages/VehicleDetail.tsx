@@ -6,6 +6,7 @@ import { fetchVehicle, type Vehicle } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 import ContactForm from '../components/ContactForm'
 import PhotoGallery from '../components/PhotoGallery'
+import ReportButton from '../components/ReportButton'
 import SaveButton from '../components/SaveButton'
 import SellerCard from '../components/SellerCard'
 import { formatPrice } from '../utils/format'
@@ -145,6 +146,8 @@ export default function VehicleDetail() {
           )}
 
           {result.seller && <SellerCard seller={result.seller} />}
+
+          {!isOwner && <ReportButton vehicleId={vehicle.id} />}
         </aside>
       </div>
     </main>

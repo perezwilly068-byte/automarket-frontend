@@ -30,6 +30,8 @@ export interface ConversationDetail {
   otherId: number
   otherName: string
   messages: ChatMessage[]
+  canSend: boolean
+  blockedByMe: boolean
 }
 
 export function startConversation(vehicleId: number, body: string) {
@@ -60,4 +62,12 @@ export function markRead(id: string) {
 
 export function fetchUnread() {
   return apiFetch<{ count: number }>('/api/me/unread')
+}
+
+export function blockUser(userId: number) {
+  return apiFetch<void>(`/api/me/blocks/${userId}`, { method: 'PUT' })
+}
+
+export function unblockUser(userId: number) {
+  return apiFetch<void>(`/api/me/blocks/${userId}`, { method: 'DELETE' })
 }
