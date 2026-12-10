@@ -11,7 +11,13 @@ const es = {
     login: 'Iniciar sesión',
     register: 'Crear cuenta',
     logout: 'Cerrar sesión',
+        menu: 'Menú',
   },
+  footer: {
+    rights: '© {{year}} AutoMarket. Hecho en Guatemala.',
+    places: 'Lugares recomendados para encontrarse',
+  },
+
   home: {
     title: 'Encuentra tu próximo auto en Guatemala :)',
     subtitle: 'Autos nuevos y usados de vendedores de todo el país',
