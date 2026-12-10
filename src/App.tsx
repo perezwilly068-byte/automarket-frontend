@@ -5,6 +5,7 @@ import MessagesLink from './components/MessagesLink'
 import RequireAdmin from './components/RequireAdmin'
 import RequireAuth from './components/RequireAuth'
 import AdminReports from './pages/AdminReports'
+import AdminUsers from './pages/AdminUsers'
 import ConversationPage from './pages/ConversationPage'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -47,9 +48,14 @@ export default function App() {
                   {t('nav.profile')}
                 </Link>
                 {user.role === 'ADMIN' && (
-                  <Link to="/admin/reportes" className="font-medium text-blue-600 hover:underline">
-                    {t('nav.admin')}
-                  </Link>
+                  <>
+                    <Link to="/admin/reportes" className="font-medium text-blue-600 hover:underline">
+                      {t('nav.adminReports')}
+                    </Link>
+                    <Link to="/admin/usuarios" className="font-medium text-blue-600 hover:underline">
+                      {t('nav.adminUsers')}
+                    </Link>
+                  </>
                 )}
                 <span className="hidden text-gray-600 lg:inline">{user.email}</span>
                 <button
@@ -86,6 +92,14 @@ export default function App() {
           element={
             <RequireAdmin>
               <AdminReports />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/usuarios"
+          element={
+            <RequireAdmin>
+              <AdminUsers />
             </RequireAdmin>
           }
         />

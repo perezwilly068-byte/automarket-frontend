@@ -24,11 +24,13 @@ export default function Login() {
       await login(email, password)
       navigate('/')
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? t('auth.invalidCredentials')
-          : t('auth.genericError'),
-      )
+      if (err instanceof ApiError && err.status === 401) {
+        setError(t('auth.invalidCredentials'))
+      } else if (err instanceof ApiError && err.status === 403) {
+        setError(t('auth.suspended'))
+      } else {
+        setError(t('auth.genericError'))
+      }
     } finally {
       setSubmitting(false)
     }
